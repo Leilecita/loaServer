@@ -49,8 +49,8 @@ Queríamos saludarlos y contarles que este es un año muy especial para LOA.
 Si ya fuiste alumno de LOA:
 
 En *CLASES DE SURF*
-• *Sábados 2x1:* Si vienen con un amigo, disfrutan de un 2x1 en clases de surf, disponible dos sábados al mes.
-• *50% de descuento* en su primera clase de surf, cualquier día de la semana.
+• *Sábados 2x1:* Si vienen con un amigo, disfrutan de un 2x1 en clases de surf (sábados seleccionados)
+• *50% de descuento* en tu primer clase de surf de este verano (cualquier día de la semana)
 
 En *COLONIA DE VERANO*
 • *Cupón de $40.000 de descuento* en cualquiera de nuestros formatos de colonia.
