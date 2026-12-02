@@ -38,11 +38,23 @@ if ($authenticated && empty($_SESSION['loa_whatsapp_csrf'])) $_SESSION['loa_what
 <main class="login"><section class="card"><h1>Acceso privado</h1><p>Ingresá la contraseña de administración para consultar los contactos de LOA.</p><?php if ($error): ?><div class="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?><form method="post"><label for="password">Contraseña</label><input type="password" id="password" name="password" autocomplete="current-password" required><button type="submit">Entrar</button></form></section></main>
 <?php else: ?>
 <main><h1>Mensajes a familias 💙</h1><p>Contactos sincronizados con la base de alumnos de LOA.</p>
-<section class="card"><h2>✍️ Mensaje</h2><textarea id="message">¡Hola familias! 💙☀️
+<section class="card"><h2>✍️ Mensaje</h2><textarea id="message">¡Hola, amigos y familias! 💙☀️
 
-Les compartimos una novedad de LOA. Si tienen alguna duda o necesitan comunicarse con nosotros, pueden escribirnos por acá.
+Queríamos saludarlos y contarles que este es un año muy especial para LOA.
+¡Es nuestro 30° aniversario! Y queríamos invitarlos a ser parte de este verano.
 
-¡Nos vemos pronto! 💙🏄‍♂️</textarea><div class="row"><button id="saveMessage" class="secondary">Guardar mensaje</button><span class="muted">El texto se conserva en este navegador.</span></div></section>
+💙 ¡Qué mejor para festejar juntos que tener beneficios!
+
+Si ya fuiste alumno de LOA:
+
+🏄‍♂️ En *CLASES DE SURF*
+• Sábados 2x1: Si vienen con un amigo, disfrutan de un 2x1 en clases de surf, disponible dos sábados al mes.
+• 50% de descuento en su primera clase de surf, cualquier día de la semana.
+
+☀️ En *COLONIA DE VERANO*
+• Cupón de $40.000 de descuento en cualquiera de nuestros formatos de colonia.
+
+¡Consultanos por más info y sumate al verano aniversario de LOA! 💙🏄‍♂️</textarea><div class="row"><button id="saveMessage" class="secondary">Guardar mensaje</button><span class="muted">El texto se conserva en este navegador.</span></div></section>
 <div class="stats"><div class="stat"><small>Contactos</small><b id="total">—</b></div><div class="stat"><small>Enviados</small><b id="sent">—</b></div><div class="stat"><small>Pendientes</small><b id="pending">—</b></div></div>
 <section class="card"><h2>📋 Contactos</h2><div class="row"><input type="search" id="search" placeholder="Buscar familia o teléfono"><select id="filter"><option value="all">Todos</option><option value="pending">Pendientes</option><option value="sent">Enviados</option></select><button id="next" class="secondary">Abrir próximo pendiente</button></div><div id="error" class="alert" hidden></div><div class="table-wrap"><table><thead><tr><th>Alumnos</th><th>Contacto</th><th>WhatsApp (editable)</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="tbody"><tr><td colspan="5">Cargando…</td></tr></tbody></table></div><div class="row pagination"><button id="prev" class="ghost">Anterior</button><span id="pages" class="muted"></span><button id="forward" class="ghost">Siguiente</button></div><p class="notice">Los cambios se guardan en MySQL. Marcá «Enviado» solo después de enviar efectivamente el mensaje en WhatsApp; abrir el enlace no confirma el envío.</p></section>
 </main>
