@@ -63,7 +63,7 @@ En *COLONIA DE VERANO*
 const csrf=<?= json_encode($_SESSION['loa_whatsapp_csrf']) ?>;
 const $=id=>document.getElementById(id);let contacts=[],page=0;
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const messageKey='loa-whatsapp-message-v3';$('message').value=localStorage.getItem(messageKey)||$('message').value;
+const messageKey='loa-whatsapp-message-v4';$('message').value=localStorage.getItem(messageKey)||$('message').value;
 function notice(msg){$('error').hidden=!msg;$('error').textContent=msg}
 function normalized(raw){let s=String(raw).trim(),d=s.replace(/\D/g,'');if(d.startsWith('0054'))d=d.slice(2);if(d.startsWith('54')){if(d.length===12)d='549'+d.slice(2);return /^549\d{10}$/.test(d)?d:null}if(d.startsWith('0'))d=d.slice(1);if(/^\d{10}$/.test(d))return '549'+d;if(/^9\d{10}$/.test(d))return '54'+d;return /^\+[1-9]\d{7,14}$/.test(s)?d:null}
 async function request(method,data){const r=await fetch('api.php',{method,credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},...(data?{body:JSON.stringify(data)}:{})});const body=await r.json();if(!r.ok)throw Error(body.error||'Error de conexión');return body}
