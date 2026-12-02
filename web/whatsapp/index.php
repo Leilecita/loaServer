@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 session_start();
+header('Content-Type: text/html; charset=UTF-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: no-referrer');
@@ -38,23 +39,23 @@ if ($authenticated && empty($_SESSION['loa_whatsapp_csrf'])) $_SESSION['loa_what
 <main class="login"><section class="card"><h1>Acceso privado</h1><p>Ingresá la contraseña de administración para consultar los contactos de LOA.</p><?php if ($error): ?><div class="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?><form method="post"><label for="password">Contraseña</label><input type="password" id="password" name="password" autocomplete="current-password" required><button type="submit">Entrar</button></form></section></main>
 <?php else: ?>
 <main><h1>Mensajes a familias 💙</h1><p>Contactos sincronizados con la base de alumnos de LOA.</p>
-<section class="card"><h2>✍️ Mensaje</h2><textarea id="message">¡Hola, amigos y familias! 💙☀️
+<section class="card"><h2>✍️ Mensaje</h2><textarea id="message">¡Hola, amigos y familias! &#128153;&#9728;&#65039;
 
 Queríamos saludarlos y contarles que este es un año muy especial para LOA.
 ¡Es nuestro 30° aniversario! Y queríamos invitarlos a ser parte de este verano.
 
-💙 ¡Qué mejor para festejar juntos que tener beneficios!
+&#128153; ¡Qué mejor para festejar juntos que tener beneficios!
 
 Si ya fuiste alumno de LOA:
 
-🏄‍♂️ En *CLASES DE SURF*
-• Sábados 2x1: Si vienen con un amigo, disfrutan de un 2x1 en clases de surf, disponible dos sábados al mes.
-• 50% de descuento en su primera clase de surf, cualquier día de la semana.
+&#127940;&#8205;&#9794;&#65039; En *CLASES DE SURF*
+• *Sábados 2x1:* Si vienen con un amigo, disfrutan de un 2x1 en clases de surf, disponible dos sábados al mes.
+• *50% de descuento* en su primera clase de surf, cualquier día de la semana.
 
-☀️ En *COLONIA DE VERANO*
-• Cupón de $40.000 de descuento en cualquiera de nuestros formatos de colonia.
+&#9728;&#65039; En *COLONIA DE VERANO*
+• *Cupón de $40.000 de descuento* en cualquiera de nuestros formatos de colonia.
 
-¡Consultanos por más info y sumate al verano aniversario de LOA! 💙🏄‍♂️</textarea><div class="row"><button id="saveMessage" class="secondary">Guardar mensaje</button><span class="muted">El texto se conserva en este navegador.</span></div></section>
+¡Consultanos por más info y sumate al verano aniversario de LOA! &#128153;&#127940;&#8205;&#9794;&#65039;</textarea><div class="row"><button id="saveMessage" class="secondary">Guardar mensaje</button><span class="muted">El texto se conserva en este navegador.</span></div></section>
 <div class="stats"><div class="stat"><small>Contactos</small><b id="total">—</b></div><div class="stat"><small>Enviados</small><b id="sent">—</b></div><div class="stat"><small>Pendientes</small><b id="pending">—</b></div></div>
 <section class="card"><h2>📋 Contactos</h2><div class="row"><input type="search" id="search" placeholder="Buscar familia o teléfono"><select id="filter"><option value="all">Todos</option><option value="pending">Pendientes</option><option value="sent">Enviados</option></select><button id="next" class="secondary">Abrir próximo pendiente</button></div><div id="error" class="alert" hidden></div><div class="table-wrap"><table><thead><tr><th>Alumnos</th><th>Contacto</th><th>WhatsApp (editable)</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="tbody"><tr><td colspan="5">Cargando…</td></tr></tbody></table></div><div class="row pagination"><button id="prev" class="ghost">Anterior</button><span id="pages" class="muted"></span><button id="forward" class="ghost">Siguiente</button></div><p class="notice">Los cambios se guardan en MySQL. Marcá «Enviado» solo después de enviar efectivamente el mensaje en WhatsApp; abrir el enlace no confirma el envío.</p></section>
 </main>
@@ -62,7 +63,7 @@ Si ya fuiste alumno de LOA:
 const csrf=<?= json_encode($_SESSION['loa_whatsapp_csrf']) ?>;
 const $=id=>document.getElementById(id);let contacts=[],page=0;
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const messageKey='loa-whatsapp-message-v2';$('message').value=localStorage.getItem(messageKey)||$('message').value;
+const messageKey='loa-whatsapp-message-v3';$('message').value=localStorage.getItem(messageKey)||$('message').value;
 function notice(msg){$('error').hidden=!msg;$('error').textContent=msg}
 function normalized(raw){let s=String(raw).trim(),d=s.replace(/\D/g,'');if(d.startsWith('0054'))d=d.slice(2);if(d.startsWith('54')){if(d.length===12)d='549'+d.slice(2);return /^549\d{10}$/.test(d)?d:null}if(d.startsWith('0'))d=d.slice(1);if(/^\d{10}$/.test(d))return '549'+d;if(/^9\d{10}$/.test(d))return '54'+d;return /^\+[1-9]\d{7,14}$/.test(s)?d:null}
 async function request(method,data){const r=await fetch('api.php',{method,credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},...(data?{body:JSON.stringify(data)}:{})});const body=await r.json();if(!r.ok)throw Error(body.error||'Error de conexión');return body}
