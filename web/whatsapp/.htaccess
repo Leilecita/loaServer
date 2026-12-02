@@ -1,0 +1,3 @@
+<Files "excluidos.php">
+    Require all denied
+</Files>
