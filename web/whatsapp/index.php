@@ -69,7 +69,25 @@ function normalized(raw){let s=String(raw).trim(),d=s.replace(/\D/g,'');if(d.sta
 async function request(method,data){const r=await fetch('api.php',{method,credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},...(data?{body:JSON.stringify(data)}:{})});const body=await r.json();if(!r.ok)throw Error(body.error||'Error de conexión');return body}
 async function load(){try{contacts=(await request('GET')).contacts;render();notice('')}catch(e){notice('No se pudo cargar la base: '+e.message)}}
 async function save(c,patch){const updated={...c,...patch};try{await request('POST',{source_phone:c.source_phone,phone:updated.phone,sent:!!updated.sent});Object.assign(c,updated);render();notice('')}catch(e){notice('No se guardaron los cambios: '+e.message);render()}}
-function chat(c){let number=normalized(c.phone);if(!number){notice('El número no tiene un formato válido. Tocá el número para corregirlo.');return}let message=$('message').value.trim();localStorage.setItem(messageKey,message);window.open('https://wa.me/'+number+(message?'?text='+encodeURIComponent(message):''),'_blank','noopener,noreferrer')}
+function chat(c) {
+    const number = normalized(c.phone);
+
+    if (!number) {
+        notice('El número no tiene un formato válido.');
+        return;
+    }
+
+    const message = $('message').value.trim();
+
+    localStorage.setItem(messageKey, message);
+
+    const url = new URL('https://web.whatsapp.com/send');
+
+    url.searchParams.set('phone', number);
+    url.searchParams.set('text', message);
+
+    window.open(url.toString(), '_blank', 'noopener,noreferrer');
+}
 function list(){let q=$('search').value.toLocaleLowerCase().trim(),f=$('filter').value;return contacts.filter(c=>(f==='all'||(f==='sent')===c.sent)&&[c.phone,...c.students].join(' ').toLocaleLowerCase().includes(q))}
 function render(){let rows=list(),pages=Math.max(1,Math.ceil(rows.length/15));page=Math.min(page,pages-1);$('total').textContent=contacts.length;$('sent').textContent=contacts.filter(c=>c.sent).length;$('pending').textContent=contacts.filter(c=>!c.sent).length;$('pages').textContent=`${page+1} / ${pages} · ${rows.length} contactos`;$('prev').disabled=page===0;$('forward').disabled=page===pages-1;
 $('tbody').innerHTML=rows.slice(page*15,(page+1)*15).map(c=>`<tr><td>${escape(c.students.slice(0,2).join(' · '))}${c.students.length>2?`<div class="hint">+ ${c.students.length-2} alumnos</div>`:''}</td><td>${escape(c.roles.join(' / '))}</td><td><input class="phone" type="tel" inputmode="tel" data-source="${c.source_phone}" value="${escape(c.phone)}" title="Tocá para editar; Enter para guardar" aria-label="Número de WhatsApp"><div class="hint">Tocá para editar</div></td><td><span class="pill ${c.sent?'sent':''}">${c.sent?'Enviado':'Pendiente'}</span></td><td><div class="actions"><button data-action="chat" data-source="${c.source_phone}">WhatsApp</button><button class="${c.sent?'ghost':'secondary'}" data-action="toggle" data-source="${c.source_phone}">${c.sent?'Deshacer':'✓ Enviado'}</button></div></td></tr>`).join('')||'<tr><td colspan="5">No hay contactos.</td></tr>'}
