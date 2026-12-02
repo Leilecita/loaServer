@@ -39,20 +39,20 @@ if ($authenticated && empty($_SESSION['loa_whatsapp_csrf'])) $_SESSION['loa_what
 <main class="login"><section class="card"><h1>Acceso privado</h1><p>Ingresá la contraseña de administración para consultar los contactos de LOA.</p><?php if ($error): ?><div class="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?><form method="post"><label for="password">Contraseña</label><input type="password" id="password" name="password" autocomplete="current-password" required><button type="submit">Entrar</button></form></section></main>
 <?php else: ?>
 <main><h1>Mensajes a familias 💙</h1><p>Contactos sincronizados con la base de alumnos de LOA.</p>
-<section class="card"><h2>✍️ Mensaje</h2><textarea id="message">¡Hola, amigos y familias! &#128153;&#9728;&#65039;
+<section class="card"><h2>✍️ Mensaje</h2><textarea id="message">¡Hola, amigos y familias!
 
 Queríamos saludarlos y contarles que este es un año muy especial para LOA.
 ¡Es nuestro 30° aniversario! Y queríamos invitarlos a ser parte de este verano.
 
-&#128153; ¡Qué mejor para festejar juntos que tener beneficios!
+¡Qué mejor para festejar juntos que tener beneficios!
 
 Si ya fuiste alumno de LOA:
 
-&#127940;&#8205;&#9794;&#65039; En *CLASES DE SURF*
+ En *CLASES DE SURF*
 • *Sábados 2x1:* Si vienen con un amigo, disfrutan de un 2x1 en clases de surf, disponible dos sábados al mes.
 • *50% de descuento* en su primera clase de surf, cualquier día de la semana.
 
-&#9728;&#65039; En *COLONIA DE VERANO*
+En *COLONIA DE VERANO*
 • *Cupón de $40.000 de descuento* en cualquiera de nuestros formatos de colonia.
 
 ¡Consultanos por más info y sumate al verano aniversario de LOA! &#128153;&#127940;&#8205;&#9794;&#65039;</textarea><div class="row"><button id="saveMessage" class="secondary">Guardar mensaje</button><span class="muted">El texto se conserva en este navegador.</span></div></section>
