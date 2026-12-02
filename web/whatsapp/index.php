@@ -48,14 +48,14 @@ Queríamos saludarlos y contarles que este es un año muy especial para LOA.
 
 Si ya fuiste alumno de LOA:
 
- En *CLASES DE SURF*
+En *CLASES DE SURF*
 • *Sábados 2x1:* Si vienen con un amigo, disfrutan de un 2x1 en clases de surf, disponible dos sábados al mes.
 • *50% de descuento* en su primera clase de surf, cualquier día de la semana.
 
 En *COLONIA DE VERANO*
 • *Cupón de $40.000 de descuento* en cualquiera de nuestros formatos de colonia.
 
-¡Consultanos por más info y sumate al verano aniversario de LOA! &#128153;&#127940;&#8205;&#9794;&#65039;</textarea><div class="row"><button id="saveMessage" class="secondary">Guardar mensaje</button><span class="muted">El texto se conserva en este navegador.</span></div></section>
+¡Consultanos por más info y sumate al verano aniversario de LOA!</textarea><div class="row"><button id="saveMessage" class="secondary">Guardar mensaje</button><span class="muted">El texto se conserva en este navegador.</span></div></section>
 <div class="stats"><div class="stat"><small>Contactos</small><b id="total">—</b></div><div class="stat"><small>Enviados</small><b id="sent">—</b></div><div class="stat"><small>Pendientes</small><b id="pending">—</b></div></div>
 <section class="card"><h2>📋 Contactos</h2><div class="row"><input type="search" id="search" placeholder="Buscar familia o teléfono"><select id="filter"><option value="all">Todos</option><option value="pending">Pendientes</option><option value="sent">Enviados</option></select><button id="next" class="secondary">Abrir próximo pendiente</button></div><div id="error" class="alert" hidden></div><div class="table-wrap"><table><thead><tr><th>Alumnos</th><th>Contacto</th><th>WhatsApp (editable)</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="tbody"><tr><td colspan="5">Cargando…</td></tr></tbody></table></div><div class="row pagination"><button id="prev" class="ghost">Anterior</button><span id="pages" class="muted"></span><button id="forward" class="ghost">Siguiente</button></div><p class="notice">Los cambios se guardan en MySQL. Marcá «Enviado» solo después de enviar efectivamente el mensaje en WhatsApp; abrir el enlace no confirma el envío.</p></section>
 </main>
@@ -63,31 +63,13 @@ En *COLONIA DE VERANO*
 const csrf=<?= json_encode($_SESSION['loa_whatsapp_csrf']) ?>;
 const $=id=>document.getElementById(id);let contacts=[],page=0;
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const messageKey='loa-whatsapp-message-v4';$('message').value=localStorage.getItem(messageKey)||$('message').value;
+const messageKey='loa-whatsapp-message-v5';$('message').value=localStorage.getItem(messageKey)||$('message').value;
 function notice(msg){$('error').hidden=!msg;$('error').textContent=msg}
 function normalized(raw){let s=String(raw).trim(),d=s.replace(/\D/g,'');if(d.startsWith('0054'))d=d.slice(2);if(d.startsWith('54')){if(d.length===12)d='549'+d.slice(2);return /^549\d{10}$/.test(d)?d:null}if(d.startsWith('0'))d=d.slice(1);if(/^\d{10}$/.test(d))return '549'+d;if(/^9\d{10}$/.test(d))return '54'+d;return /^\+[1-9]\d{7,14}$/.test(s)?d:null}
 async function request(method,data){const r=await fetch('api.php',{method,credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},...(data?{body:JSON.stringify(data)}:{})});const body=await r.json();if(!r.ok)throw Error(body.error||'Error de conexión');return body}
 async function load(){try{contacts=(await request('GET')).contacts;render();notice('')}catch(e){notice('No se pudo cargar la base: '+e.message)}}
 async function save(c,patch){const updated={...c,...patch};try{await request('POST',{source_phone:c.source_phone,phone:updated.phone,sent:!!updated.sent});Object.assign(c,updated);render();notice('')}catch(e){notice('No se guardaron los cambios: '+e.message);render()}}
-function chat(c) {
-    const number = normalized(c.phone);
-
-    if (!number) {
-        notice('El número no tiene un formato válido.');
-        return;
-    }
-
-    const message = $('message').value.trim();
-
-    localStorage.setItem(messageKey, message);
-
-    const url = new URL('https://web.whatsapp.com/send');
-
-    url.searchParams.set('phone', number);
-    url.searchParams.set('text', message);
-
-    window.open(url.toString(), '_blank', 'noopener,noreferrer');
-}
+function chat(c){let number=normalized(c.phone);if(!number){notice('El número no tiene un formato válido. Tocá el número para corregirlo.');return}let message=$('message').value.trim();localStorage.setItem(messageKey,message);window.open('https://wa.me/'+number+(message?'?text='+encodeURIComponent(message):''),'_blank','noopener,noreferrer')}
 function list(){let q=$('search').value.toLocaleLowerCase().trim(),f=$('filter').value;return contacts.filter(c=>(f==='all'||(f==='sent')===c.sent)&&[c.phone,...c.students].join(' ').toLocaleLowerCase().includes(q))}
 function render(){let rows=list(),pages=Math.max(1,Math.ceil(rows.length/15));page=Math.min(page,pages-1);$('total').textContent=contacts.length;$('sent').textContent=contacts.filter(c=>c.sent).length;$('pending').textContent=contacts.filter(c=>!c.sent).length;$('pages').textContent=`${page+1} / ${pages} · ${rows.length} contactos`;$('prev').disabled=page===0;$('forward').disabled=page===pages-1;
 $('tbody').innerHTML=rows.slice(page*15,(page+1)*15).map(c=>`<tr><td>${escape(c.students.slice(0,2).join(' · '))}${c.students.length>2?`<div class="hint">+ ${c.students.length-2} alumnos</div>`:''}</td><td>${escape(c.roles.join(' / '))}</td><td><input class="phone" type="tel" inputmode="tel" data-source="${c.source_phone}" value="${escape(c.phone)}" title="Tocá para editar; Enter para guardar" aria-label="Número de WhatsApp"><div class="hint">Tocá para editar</div></td><td><span class="pill ${c.sent?'sent':''}">${c.sent?'Enviado':'Pendiente'}</span></td><td><div class="actions"><button data-action="chat" data-source="${c.source_phone}">WhatsApp</button><button class="${c.sent?'ghost':'secondary'}" data-action="toggle" data-source="${c.source_phone}">${c.sent?'Deshacer':'✓ Enviado'}</button></div></td></tr>`).join('')||'<tr><td colspan="5">No hay contactos.</td></tr>'}
